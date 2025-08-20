@@ -1,103 +1,144 @@
-import Image from "next/image";
+"use client";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { FiUpload } from "react-icons/fi"; // file upload icon
+import RagIndexing from "./RagIndexing";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [loading, setLoading] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState([]);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const handleSend = () => {
+    if (!input.trim()) return;
+    const updatedMessages = [...messages, { role: "user", content: input }];
+    setMessages(updatedMessages);
+    setInput("");
+    setLoading(true);
+    sendMessage(updatedMessages);
+  };
+
+  const sendMessage = async (updatedMessages) => {
+    const response = await axios.post(
+      "/api/chat",
+      { body: updatedMessages, name: "Hitesh" },
+      { headers: { "Content-Type": "application/json" } }
+    );
+
+    setMessages((prev) => [
+      ...prev,
+      { role: "assistant", content: response.data.response },
+    ]);
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen h-full overflow-y-hidden w-full bg-gradient-to-tr from-blue-400 via-purple-500 to-pink-500 flex  justify-center">
+      {/* Left side - RAG input + file upload */}
+      <div className="w-1/2">
+        {" "}
+        <RagIndexing />
+      </div>
+
+      {/* Chat Window */}
+      <div className="w-1/3 h-[90vh] flex flex-col bg-gray-900 rounded-3xl shadow-2xl overflow-y-auto border-2 border-gray-700 m-10 mb-2">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-green-400 to-green-600 h-20 flex items-center px-6 shadow-lg">
+          <img
+            src="https://avatars.githubusercontent.com/u/11613311?v=4"
+            alt="Hitesh Choudhry"
+            width={65}
+            height={65}
+            className="rounded-full object-cover border-4 border-white shadow-md"
+          />
+          <span className="ml-4 text-xl font-bold text-gray-900 drop-shadow-lg">
+            Hitesh
+          </span>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        {/* Chat Messages */}
+        <div className="flex-1 h-3/4 overflow-y-auto p-6 flex flex-col custom-scrollbar">
+          {messages.map((msg, idx) => (
+            <div
+              key={idx}
+              className={`max-w-sm px-5 py-3 mb-5 rounded-2xl shadow-lg transition-all duration-300 break-words ${
+                msg.role === "user"
+                  ? "self-end bg-gradient-to-r from-blue-600 to-blue-500 text-white animate-slideInRight"
+                  : "self-start bg-gray-800 text-gray-200 animate-slideInLeft"
+              }`}
+            >
+              {msg.content}
+            </div>
+          ))}
+          {loading && (
+            <div className="self-start max-w-sm px-5 py-3 rounded-2xl shadow-lg bg-gray-700 text-gray-200 animate-pulse">
+              Typing...
+            </div>
+          )}
+        </div>
+
+        {/* Input Box */}
+        <div className="p-4 border-t border-gray-800 flex gap-3 bg-gray-850">
+          <div className="flex-1 flex items-center bg-gray-800 rounded-full px-4 py-2 border border-gray-700 focus-within:ring-2 focus-within:ring-blue-500 transition-all">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault(); // stop new line
+                  handleSend();
+                }
+              }}
+              placeholder="Type your message..."
+              className="flex-1 bg-transparent text-white outline-none placeholder-gray-400"
+            />
+            <button
+              onClick={handleSend}
+              className="text-blue-400 hover:text-blue-300 text-2xl transition-transform transform hover:scale-110"
+            >
+              ➤
+            </button>
+          </div>
+        </div>
+
+        {/* Animations */}
+        <style jsx>{`
+          .custom-scrollbar::-webkit-scrollbar {
+            display: none; /* Chrome, Safari */
+          }
+          .custom-scrollbar {
+            -ms-overflow-style: none; /* IE & Edge */
+            scrollbar-width: none; /* Firefox */
+          }
+
+          @keyframes slideInRight {
+            0% {
+              opacity: 0;
+              transform: translateX(20px);
+            }
+            100% {
+              opacity: 1;
+              transform: translateX(0);
+            }
+          }
+          @keyframes slideInLeft {
+            0% {
+              opacity: 0;
+              transform: translateX(-20px);
+            }
+            100% {
+              opacity: 1;
+              transform: translateX(0);
+            }
+          }
+          .animate-slideInRight {
+            animation: slideInRight 0.4s ease forwards;
+          }
+          .animate-slideInLeft {
+            animation: slideInLeft 0.4s ease forwards;
+          }
+        `}</style>
+      </div>
     </div>
   );
 }
