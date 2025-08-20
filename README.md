@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 🧠 Chat App with RAG Support
 
-## Getting Started
+A full-stack chat application with **Retrieval-Augmented Generation (RAG)**.  
+Users can:
+- 💬 Chat with AI  
+- 📝 Store text into RAG memory  
+- 📄 Upload PDF documents for indexing  
+- 🤖 Ask questions and get context-aware answers  
 
-First, run the development server:
+---
 
+## 🚀 Features
+- **Text & PDF Indexing** → Save notes or upload PDFs for semantic search.
+- **Vector Database** → Uses [Qdrant](https://qdrant.tech/) for embeddings.
+- **Embeddings + Chat** → Powered by OpenAI.
+- **Frontend** → Next.js with a simple chat UI.
+- **Backend APIs** → For indexing and querying with RAG pipeline.
+
+---
+
+## 📂 Project Structure
+src/
+└── app/
+├── api/
+│ ├── chat/ # Chat related API
+│ │ ├── chatApi.js
+│ │ └── route.js
+│ │
+│ └── indexing/ # Text/PDF Indexing API
+│ ├── indexing.js
+│ └── route.js
+│
+├── docker-compose.yml # Qdrant DB setup
+├── globals.css # Global styles
+├── layout.js # Root layout
+├── page.js # Home/Chat page
+├── RagIndexing.js # Component for text/PDF upload
+└── favicon.ico
+.env.local # Environment variables
+
+yaml
+Copy
+Edit
+
+---
+
+## ⚙️ Setup & Installation
+
+### 1. Clone Repository
 ```bash
+git clone https://github.com/your-username/rag-chat-app.git
+cd rag-chat-app
+2. Install Dependencies
+bash
+Copy
+Edit
+npm install
+3. Environment Variables
+Create .env.local in the root:
+
+env
+Copy
+Edit
+OPENAI_API_KEY=your_openai_api_key
+QDRANT_URL=http://localhost:6333
+4. Start Vector DB (Qdrant)
+bash
+Copy
+Edit
+docker-compose up -d
+Qdrant will run at http://localhost:6333.
+
+5. Run App
+bash
+Copy
+Edit
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+App will be available at http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+📡 API Endpoints
+🔹 Indexing
+POST /api/indexing
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+ragInput → string (plain text to store)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+file → PDF file
 
-## Learn More
+🔹 Chat / Query
+POST /api/chat
 
-To learn more about Next.js, take a look at the following resources:
+question → user query
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Returns → AI answer using RAG context
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+🐳 Running Qdrant without Compose
+bash
+Copy
+Edit
+docker run -p 6333:6333 -d qdrant/qdrant
+✅ Roadmap
+ User authentication
 
-## Deploy on Vercel
+ Multi-file support (DOCX, TXT)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+ Streaming chat responses
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+ Chat history persistence
+
+🤝 Contributing
+PRs are welcome. For major changes, open an issue first.
+
