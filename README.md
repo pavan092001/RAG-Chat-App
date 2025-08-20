@@ -38,10 +38,6 @@ src/
 └── favicon.ico
 .env.local # Environment variables
 
-yaml
-Copy
-Edit
-
 ---
 
 ## ⚙️ Setup & Installation
@@ -50,30 +46,18 @@ Edit
 ```bash
 git clone https://github.com/your-username/rag-chat-app.git
 cd rag-chat-app
-2. Install Dependencies
-bash
-Copy
-Edit
-npm install
+2. Install Dependencies npm install
 3. Environment Variables
-Create .env.local in the root:
 
-env
-Copy
-Edit
+Create .env.local in the root:
 OPENAI_API_KEY=your_openai_api_key
 QDRANT_URL=http://localhost:6333
 4. Start Vector DB (Qdrant)
-bash
-Copy
-Edit
+
 docker-compose up -d
 Qdrant will run at http://localhost:6333.
 
 5. Run App
-bash
-Copy
-Edit
 npm run dev
 App will be available at http://localhost:3000.
 
@@ -93,9 +77,6 @@ question → user query
 Returns → AI answer using RAG context
 
 🐳 Running Qdrant without Compose
-bash
-Copy
-Edit
 docker run -p 6333:6333 -d qdrant/qdrant
 ✅ Roadmap
  User authentication
